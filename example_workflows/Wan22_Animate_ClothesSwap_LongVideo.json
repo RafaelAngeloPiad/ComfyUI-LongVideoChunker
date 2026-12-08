@@ -22,7 +22,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "# Wan 2.2 Animate - Clothes Swap for long videos (ComfyUI-LongVideoChunker)\n\nPuts the outfit from your **reference image** on the person in your video, for videos of **any length**.\nThe video is cut into chunks your GPU can handle, each chunk is made and saved to disk, and\n**Join** puts them back together into one mp4 with the original sound. Joins are seamless:\neach chunk continues from the last 5 frames of the one before.\n\n## Use it\n1. **Load Video**: your clip (any length).\n2. **Reference image**: the person/character wearing the outfit you want.\n3. **Chunk length**: frames per chunk, 4n+1. **81 = 5 s**, 49 = 3 s, 33 = 2 s. Lower it if the GPU runs out of memory.\n4. **Segformer** switches (group 4): which clothing parts to swap. **Grow mask** if edges of the old outfit show.\n5. **Prompt**: describe the new outfit. Run **once**; the loop does every chunk.\n\n## Preview first\nOn **Plan** turn **preview** ON and set **start_seconds** to a hard moment. It makes ~1 s and saves\n**original | mask | result** side by side, so you can tune the mask before the long render.\nEven faster: right-click **MASK CHECK** > *Queue selected output nodes* (mask only, no render).\nTurn preview OFF for the full video.\n\n## Output\n`output/Wan/animate_long_XXXXX_.mp4` (with sound) and `animate_long_mask_XXXXX_.mp4`.\n\n## Models\n| File | Folder | Download |\n|---|---|---|\n| Wan2.2-Animate-14B-Q3_K_S.gguf (or a bigger quant) | diffusion_models | huggingface.co/QuantStack/Wan2.2-Animate-14B-GGUF |\n| lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors | loras | huggingface.co/Kijai/WanVideo_comfy (Lightx2v) |\n| WanAnimate_relight_lora_fp16.safetensors | loras | huggingface.co/Kijai/WanVideo_comfy (LoRAs/Wan22_relight) |\n| umt5_xxl_fp8_e4m3fn_scaled.safetensors | text_encoders | huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged |\n| wan_2.1_vae.safetensors | vae | huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged |\n| clip_vision_h.safetensors | clip_vision | huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged |\n| segformer_b2_clothes (folder) | segformer_b2_clothes | huggingface.co/mattmdjaga/segformer_b2_clothes |\n| vitmatte (folder) | vitmatte | huggingface.co/hustvl/vitmatte-small-composition-1k |\n\n## Custom nodes\nComfyUI-LongVideoChunker, ComfyUI-GGUF, comfyui_controlnet_aux (DWPose), KJNodes,\nLayerStyle (Segformer), Easy-Use (the loop). *Manager > Install Missing Custom Nodes* finds all but the first.\nSettings: 6 steps, CFG 1 (the lightx2v LoRA makes it fast). Keep Plan `overlap` and Wan Animate\n`continue_motion_max_frames` both at 5."
+    "# Wan 2.2 Animate - Clothes Swap for long videos (ComfyUI-LongVideoChunker)\n\nPuts the outfit from your **reference image** on the person in your video, for videos of **any length**.\nThe video is cut into chunks your GPU can handle, each chunk is made and saved to disk, and\n**Join** puts them back together into one mp4 with the original sound. Joins are seamless:\neach chunk continues from the last 5 frames of the one before.\n\n## Use it\n1. **Load Video**: your clip (any length).\n2. **Reference image**: the person/character wearing the outfit you want.\n3. **Chunk length**: frames per chunk, 4n+1. **81 = 5 s**, 49 = 3 s, 33 = 2 s. Lower it if the GPU runs out of memory.\n4. **Segformer** switches (group 4): which clothing parts to swap. **Grow mask** if edges of the old outfit show.\n5. **Prompt**: describe the new outfit. Run **once**; the loop does every chunk.\n\n## Preview first\nOn **Plan** turn **preview** ON and set **start_seconds** to a hard moment. It makes ~1 s and saves\n**original | mask | result** side by side, so you can tune the mask before the long render.\nEven faster: right-click **MASK CHECK** > *Queue selected output nodes* (mask only, no render).\nTurn preview OFF for the full video.\n\n## Seed (keeps the look the same across chunks)\nThe seed is picked **once per Run** and used for **every chunk**, so the outfit does not change between chunks.\n- **randomize** (default): every new Run gets a new seed.\n- Liked a result? Set *control after generate* to **fixed** to keep that seed, or type a seed in.\n- The **reference image** and **prompt** do most of the work of keeping the look; the 5-frame\n  overlap carries it from chunk to chunk.\n\n## Output\n`output/Wan/animate_long_XXXXX_.mp4` (with sound) and `animate_long_mask_XXXXX_.mp4`.\nEach chunk is also saved when it finishes (`output/Wan/chunks/`) and plays in the **Save chunk** node;\nturn `save_chunk_video` off to skip that.\n\n## Models\n| File | Folder | Download |\n|---|---|---|\n| Wan2.2-Animate-14B-Q3_K_S.gguf (or a bigger quant) | diffusion_models | huggingface.co/QuantStack/Wan2.2-Animate-14B-GGUF |\n| lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors | loras | huggingface.co/Kijai/WanVideo_comfy (Lightx2v) |\n| WanAnimate_relight_lora_fp16.safetensors | loras | huggingface.co/Kijai/WanVideo_comfy (LoRAs/Wan22_relight) |\n| umt5_xxl_fp8_e4m3fn_scaled.safetensors | text_encoders | huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged |\n| wan_2.1_vae.safetensors | vae | huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged |\n| clip_vision_h.safetensors | clip_vision | huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged |\n| segformer_b2_clothes (folder) | segformer_b2_clothes | huggingface.co/mattmdjaga/segformer_b2_clothes |\n| vitmatte (folder) | vitmatte | huggingface.co/hustvl/vitmatte-small-composition-1k |\n\n## Custom nodes\nComfyUI-LongVideoChunker, ComfyUI-GGUF, comfyui_controlnet_aux (DWPose), KJNodes,\nLayerStyle (Segformer), Easy-Use (the loop). *Manager > Install Missing Custom Nodes* finds all but the first.\nSettings: 6 steps, CFG 1 (the lightx2v LoRA makes it fast). Keep Plan `overlap` and Wan Animate\n`continue_motion_max_frames` both at 5."
    ],
    "title": "READ ME FIRST",
    "color": "#432",
@@ -1733,8 +1733,8 @@
     590
    ],
    "size": [
-    420,
-    270
+    460,
+    320
    ],
    "flags": {},
    "order": 26,
@@ -1834,7 +1834,7 @@
     "simple",
     1
    ],
-   "title": "Sampler (6 steps, CFG 1)"
+   "title": "Sampler  |  SEED: same for every chunk, new each Run (set \"fixed\" to keep it)"
   },
   {
    "id": 28,
@@ -2251,8 +2251,8 @@
     380
    ],
    "size": [
-    340,
-    150
+    400,
+    520
    ],
    "flags": {},
    "order": 30,
@@ -2285,6 +2285,22 @@
      }
     },
     {
+     "name": "save_chunk_video",
+     "type": "BOOLEAN",
+     "link": null,
+     "widget": {
+      "name": "save_chunk_video"
+     }
+    },
+    {
+     "name": "chunk_prefix",
+     "type": "STRING",
+     "link": null,
+     "widget": {
+      "name": "chunk_prefix"
+     }
+    },
+    {
      "name": "mask_preview",
      "type": "IMAGE",
      "link": 67,
@@ -2306,14 +2322,16 @@
      ]
     }
    ],
-   "title": "Long Video: Save chunk to disk",
+   "title": "Long Video: Save chunk  (+ chunk mp4 switch)",
    "properties": {
     "Node name for S&R": "RafLongVideoSaveChunk",
     "aux_id": "RafaelAngeloPiad/ComfyUI-LongVideoChunker"
    },
    "widgets_values": [
     0,
-    0
+    0,
+    true,
+    "Wan/chunks/animate_chunk"
    ]
   },
   {
@@ -2350,7 +2368,7 @@
    "type": "easy forLoopEnd",
    "pos": [
     5360,
-    600
+    940
    ],
    "size": [
     300,
@@ -2866,7 +2884,7 @@
    21,
    0,
    35,
-   4,
+   6,
    "IMAGE"
   ],
   [
@@ -2874,7 +2892,7 @@
    34,
    0,
    35,
-   5,
+   7,
    "IMAGE"
   ],
   [
@@ -2991,7 +3009,7 @@
     5310,
     -50,
     1020,
-    1000
+    1200
    ],
    "color": "#88A",
    "font_size": 28,

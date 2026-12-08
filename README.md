@@ -30,7 +30,7 @@ The READ ME note inside lists the models with download links. Missing packs: *Ma
 |---|---|
 | **Long Video: Plan** | Takes a core *Load Video*, counts frames at `fps`, works out the chunks. `start_seconds` / `max_seconds` pick a section. **preview** switch: render only `preview_frames` (17 ≈ 1 s) from `start_seconds`. Outputs `plan`, `chunks` (loop count), `total_frames`, `length` (frames per chunk; feed it to the model). |
 | **Long Video: Load chunk frames** | Reads only chunk `index`'s frames, scaled and center-cropped to width × height. |
-| **Long Video: Save chunk to disk** | Saves the finished chunk (dropping `trim` frames at the start) and returns its last `overlap` frames, to feed the next chunk's *continue motion*. Optional `mask_preview` and `original` inputs. |
+| **Long Video: Save chunk to disk** | Saves the finished chunk (dropping `trim` frames at the start) and returns its last `overlap` frames, to feed the next chunk's *continue motion*. **save_chunk_video**: also writes each chunk as its own mp4 the moment it is done (shown in the node) so you can watch progress. Optional `mask_preview` and `original` inputs. |
 | **Long Video: Join chunks + audio** | Runs after the loop; streams all chunks into one mp4 with the source audio, plus an optional mask video. In preview mode it saves **original \| mask \| result** side by side. |
 
 ## Wiring (Wan 2.2 Animate)

@@ -143,6 +143,9 @@ class RafLongVideoSaveChunk:
             'images': ('IMAGE',),
             'trim': ('INT', {'default': 0, 'min': 0, 'max': 1000,
                              'tooltip': 'Frames to drop at the start (Wan Animate trim_image).'}),
+            'save_chunk_video': ('BOOLEAN', {'default': True, 'label_on': 'also save each chunk as mp4', 'label_off': 'off',
+                                             'tooltip': 'Watch each chunk as soon as it is done. The final joined video is made either way.'}),
+            'chunk_prefix': ('STRING', {'default': 'Wan/chunks/animate_chunk'}),
         }, 'optional': {
             'mask_preview': ('IMAGE',),
             'original': ('IMAGE', {'tooltip': 'The chunk frames; only stored in preview mode.'}),
@@ -157,14 +160,35 @@ class RafLongVideoSaveChunk:
     def IS_CHANGED(cls, **kw):
         return float('nan')
 
-    def run(self, plan, index, images, trim, mask_preview=None, original=None):
+    def run(self, plan, index, images, trim, save_chunk_video=True, chunk_prefix='Wan/chunks/animate_chunk',
+            mask_preview=None, original=None):
         to8 = lambda t: t.clamp(0, 1).mul(255).round().to(torch.uint8).cpu().numpy()
-        np.save(os.path.join(plan['dir'], f'chunk_{index:05d}.npy'), to8(images[trim:]))
+        frames = to8(images[trim:])
+        np.save(os.path.join(plan['dir'], f'chunk_{index:05d}.npy'), frames)
+        ui = None
+        if save_chunk_video and not plan.get('preview'):
+            h, w = frames.shape[1:3]
+            out_dir, name, counter, subfolder, _ = folder_paths.get_save_image_path(
+                chunk_prefix, folder_paths.get_output_directory(), w, h)
+            if index == 0 or 'chunk_counter' not in plan:  # one run number for all chunks of this run
+                plan['chunk_counter'] = counter
+            fname = f'{name}_{plan["chunk_counter"]:05}_chunk{index + 1:03d}of{plan["chunks"]:03d}.mp4'
+            p = subprocess.Popen([_ffmpeg(), '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}',
+                                  '-r', str(plan['fps']), '-i', '-', '-c:v', 'libx264', '-crf', '19',
+                                  '-pix_fmt', 'yuv420p', os.path.join(out_dir, fname)], stdin=subprocess.PIPE)
+            p.stdin.write(np.ascontiguousarray(frames).tobytes())
+            p.stdin.close()
+            if p.wait() == 0:
+                print(f'[Long Video] chunk {index + 1}/{plan["chunks"]} saved: {subfolder}/{fname}')
+                ui = {'images': [{'filename': fname, 'subfolder': subfolder, 'type': 'output', 'format': 'video/h264-mp4'}],
+                      'animated': (True,)}
+        del frames
         if mask_preview is not None:
             np.save(os.path.join(plan['dir'], f'mask_{index:05d}.npy'), to8(mask_preview[trim:]))
         if plan.get('preview') and original is not None:
             np.save(os.path.join(plan['dir'], f'orig_{index:05d}.npy'), to8(original[trim:]))
-        return (images[-plan['overlap']:].clone(),)
+        last = (images[-plan['overlap']:].clone(),)
+        return {'ui': ui, 'result': last} if ui else last
 
 
 class RafLongVideoJoin:
