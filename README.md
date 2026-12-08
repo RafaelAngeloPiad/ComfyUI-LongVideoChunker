@@ -18,6 +18,13 @@ original audio. RAM use stays the same for a 10 s or a 10 min video.
 Restart ComfyUI. Needs **ffmpeg** on PATH, or `imageio-ffmpeg` (installed with VideoHelperSuite).
 The loop itself uses **ComfyUI-Easy-Use** (`forLoopStart` / `forLoopEnd`).
 
+## Example: clothes swap on a long video
+[`example_workflows/Wan22_Animate_ClothesSwap_LongVideo.json`](example_workflows/Wan22_Animate_ClothesSwap_LongVideo.json)
+puts the outfit from a reference image on the person in your video, chunk by chunk, for any length:
+DWPose for the motion, Segformer to find the clothes, Wan 2.2 Animate to redraw them, then one seamless mp4 with sound.
+Turn on **preview** on the Plan node first to check ~1 s (original | mask | result) before the full render.
+The READ ME note inside lists the models with download links. Missing packs: *Manager → Install Missing Custom Nodes*.
+
 ## Nodes (category: Long Video)
 | Node | What it does |
 |---|---|
